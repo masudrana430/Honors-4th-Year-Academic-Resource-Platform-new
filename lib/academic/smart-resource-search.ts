@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma/client';
+import { isExternalPdfLink } from '@/lib/notes/external-link';
 import type { AIChatResourceLink } from '@/types';
 
 export type AssistantResourceFilter = 'ALL' | 'VIDEO' | 'NOTES' | 'INFO';
@@ -542,13 +543,14 @@ export async function searchSmartAcademicResources(input: SearchInput): Promise<
         file.topic.description,
         noteSummary,
         file.fileName,
+        file.driveShareUrl,
       ].join(' ');
       const relevance = scoreCandidate(scoreTokens, noteTitle, context);
       addResource({
         id: file.id,
         type: file.fileType === 'PDF' ? 'PDF' : 'IMAGE',
         title: noteTitle,
-        contextLabel: file.subject.name + ' • Chapter ' + file.chapter.chapterNumber + ' • ' + file.topic.title + ' • ' + file.fileType,
+        contextLabel: file.subject.name + ' • Chapter ' + file.chapter.chapterNumber + ' • ' + file.topic.title + ' • ' + (isExternalPdfLink(file.driveFileId) ? (file.driveFolderPath || 'External PDF link') : file.fileType),
         href: '/chapters/' + file.chapterId + '#topic-' + file.topicId,
         externalUrl: file.driveShareUrl,
       }, relevance);
