@@ -104,8 +104,8 @@ export default function PublicNoteDeleteButton({
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Delete failed.');
-      setMessage(data.message || 'Note deleted successfully.');
-      setIsError(Boolean(data.warning));
+      setMessage(data.message || 'Note deleted from the database.');
+      setIsError(false);
       setConfirmDelete(false);
       setPassword('');
       router.refresh();
@@ -136,7 +136,7 @@ export default function PublicNoteDeleteButton({
           </button>
           <button type="button" onClick={() => { setConfirmDelete(true); setMessage(''); setEditing(false); }}
             className="rounded-lg border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50">
-            Delete note
+            Delete note from database
           </button>
         </div>
       )}
@@ -195,7 +195,7 @@ export default function PublicNoteDeleteButton({
 
       {confirmDelete && (
         <div className="space-y-3 rounded-xl border border-red-200 bg-red-50 p-3">
-          <p className="text-xs font-semibold text-red-800">Delete this note and its Google Drive file permanently?</p>
+          <p className="text-xs font-semibold text-red-800">Delete this note from the BraKet database? The Google Drive file will remain untouched.</p>
           <div>
             <label htmlFor={`note-delete-password-${noteId}`} className="mb-1 block text-[11px] font-semibold text-red-800">Content password *</label>
             <input id={`note-delete-password-${noteId}`} type="password" required autoComplete="current-password" value={password}
