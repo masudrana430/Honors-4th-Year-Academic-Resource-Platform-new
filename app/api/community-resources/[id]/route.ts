@@ -25,7 +25,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
     if (!existing) return NextResponse.json({ error: 'Community resource not found.' }, { status: 404 });
 
     let linkData: { url: string; fileName: string; providerLabel: string } | null = null;
-    if (rawUrl) {
+    if (rawUrl && rawUrl !== existing.driveShareUrl) {
       try { linkData = parseExternalPdfLink(rawUrl); }
       catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : 'Invalid PDF link.' }, { status: 400 }); }
     }
