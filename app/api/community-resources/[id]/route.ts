@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma/client';
+import { getGoogleDriveClient } from '@/lib/google-drive/driveClient';
 import { requireContributionPassword } from '@/lib/contribution-auth';
 import { parseExternalPdfLink } from '@/lib/notes/external-link';
 
