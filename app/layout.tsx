@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Search, Layers, FileText, UserRound, Github, Linkedin, Instagram, Facebook, Youtube, Mail, Phone } from 'lucide-react';
+import { Search, Layers, FileText, UserRound, CalendarDays, Github, Linkedin, Instagram, Facebook, Youtube, Mail, Phone } from 'lucide-react';
 import './globals.css';
 import 'katex/dist/katex.min.css';
 import { AcademicAIAssistant } from '@/components/ai/AcademicAIAssistant';
@@ -130,6 +130,9 @@ export default function RootLayout({
                 </Link>
                 <Link href="/notes" className="inline-flex items-center gap-1 hover:text-indigo-600 px-2 py-1">
                   <FileText className="h-4 w-4" /><span>Notes</span>
+                </Link>
+                <Link href="/community-resources" className="inline-flex items-center gap-1 hover:text-indigo-600 px-2 py-1">
+                  <CalendarDays className="h-4 w-4" /><span>Beyond Syllabus</span>
                 </Link>
                 <Link href="/about" className="inline-flex items-center gap-1 hover:text-indigo-600 px-2 py-1">
                   <UserRound className="h-4 w-4" /><span>About Me</span>
