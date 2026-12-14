@@ -100,3 +100,30 @@ export async function uploadStudyNoteFile({
   onProgress?.(100);
   return completeData;
 }
+
+
+export async function saveStudyNoteLink({
+  url,
+  password,
+  metadata,
+}: {
+  url: string;
+  password: string;
+  metadata: Record<string, string>;
+}): Promise<{ message?: string; note?: { id: string; title: string } }> {
+  const response = await fetch('/api/admin/notes/link', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-content-upload-password': password,
+    },
+    body: JSON.stringify({ ...metadata, url }),
+    cache: 'no-store',
+  });
+
+  const data = await readJsonResponse(response);
+  if (!response.ok) {
+    throw new Error(data.error || 'Could not save this PDF link.');
+  }
+  return data as { message?: string; note?: { id: string; title: string } };
+}
