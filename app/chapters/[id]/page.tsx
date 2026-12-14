@@ -2,6 +2,7 @@ import { MathTitle } from '@/components/ui/MathTitle';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma/client';
 import { buildGoogleDriveUrls } from '@/lib/google-drive/driveClient';
+import { isExternalPdfLink } from '@/lib/notes/external-link';
 import PublicNoteDeleteButton from '@/components/notes/PublicNoteDeleteButton';
 import ChapterVideoForm from '@/components/videos/ChapterVideoForm';
 import ChapterVideoActions from '@/components/videos/ChapterVideoActions';
@@ -63,18 +64,19 @@ export default async function ChapterDetailsPage({
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {topic.files.map((file) => {
-                    const driveUrls = buildGoogleDriveUrls(file.driveFileId);
+                    const isExternal = isExternalPdfLink(file.driveFileId);
+                    const driveUrls = isExternal ? null : buildGoogleDriveUrls(file.driveFileId);
                     return (
                       <div key={file.id} className="rounded-xl border border-slate-200 p-3.5 flex flex-col justify-between">
                         <div>
                           <span className="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                            {file.fileType} • {(file.fileSize / 1024).toFixed(0)} KB
+                            {isExternal ? 'PDF • External link' : `${file.fileType} • ${(file.fileSize / 1024).toFixed(0)} KB`}
                           </span>
                           <p className="mt-1.5 text-xs font-semibold text-slate-900 break-all">{file.studyNote?.title || file.fileName}</p>
                           {file.studyNote?.summary && <p className="mt-1 text-xs text-slate-600">{file.studyNote.summary}</p>}
                           {file.studyNote?.author && <p className="mt-1 text-[11px] text-slate-500">By {file.studyNote.author}</p>}
                           <p className="mt-1 text-[11px] text-slate-500 break-all">{file.fileName}</p>
-                          <p className="text-[11px] text-slate-400">{file.driveFolderPath}</p>
+                          {!isExternal && <p className="text-[11px] text-slate-400">{file.driveFolderPath}</p>}
                         </div>
                         <div className="mt-3 flex items-center gap-2">
                           <a
@@ -83,7 +85,7 @@ export default async function ChapterDetailsPage({
                             rel="noopener noreferrer"
                             className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-600"
                           >
-                            {file.fileType === 'PDF' ? 'Open PDF' : 'Preview Image'}
+                            {isExternal ? 'Open PDF link' : file.fileType === 'PDF' ? 'Open PDF' : 'Preview Image'}
                           </a>
                           <PublicNoteDeleteButton
                             noteId={file.studyNoteId || ''}
@@ -92,6 +94,7 @@ export default async function ChapterDetailsPage({
                             author={file.studyNote?.author}
                             fileName={file.fileName}
                           />
+{!isExternal && driveUrls && (
                           <a
                             href={driveUrls.downloadUrl}
                             target="_blank"
@@ -100,6 +103,7 @@ export default async function ChapterDetailsPage({
                           >
                             Download
                           </a>
+                          )}
                         </div>
                       </div>
                     );
