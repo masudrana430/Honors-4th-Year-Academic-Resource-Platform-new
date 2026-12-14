@@ -88,11 +88,11 @@ export default function CommunityResourceActions({
       <div className="flex gap-2"><button disabled={busy} className="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{busy?'Saving…':'Save changes'}</button><button type="button" disabled={busy} onClick={()=>{setEditing(false);setPassword('');}} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700">Cancel</button></div>
     </form>}
     {confirmDelete && <div className="space-y-3 rounded-xl border border-red-200 bg-red-50 p-3 dark:bg-red-950/20">
-      <p className="text-xs font-semibold text-red-800 dark:text-red-300">Delete this resource and its BraKet-hosted Google Drive PDF? External links will only be removed from BraKet.</p>
+      <p className="text-xs font-semibold text-red-800 dark:text-red-300">Delete this resource from the BraKet database? Its Google Drive PDF will remain untouched.</p>
       <label className="block text-xs font-semibold text-red-800 dark:text-red-300">Content password
         <input required type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-1 w-full rounded-lg border border-red-200 bg-white px-3 py-2 text-xs text-slate-900" placeholder="Enter shared content password" />
       </label>
-      <div className="flex gap-2"><button type="button" disabled={busy||!password} onClick={remove} className="rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{busy?'Deleting…':'Confirm delete'}</button><button type="button" disabled={busy} onClick={()=>{setConfirmDelete(false);setPassword('');}} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700">Cancel</button></div>
+      <div className="flex gap-2"><button type="button" disabled={busy||!password} onClick={remove} className="rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{busy?'Deleting…':'Delete from database'}</button><button type="button" disabled={busy} onClick={()=>{setConfirmDelete(false);setPassword('');}} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700">Cancel</button></div>
     </div>}
   </div>;
 }
