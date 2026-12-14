@@ -6,7 +6,7 @@ import { BookOpen, Video, FileText, ArrowRight, Search, Sparkles } from 'lucide-
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [subjects, popularVideos, recentFiles] = await Promise.all([
+  const [subjects, popularVideos, recentFiles, communityResources] = await Promise.all([
     prisma.subject.findMany({
       take: 6,
       orderBy: { createdAt: 'asc' },
@@ -27,6 +27,7 @@ export default async function HomePage() {
       orderBy: { createdAt: 'desc' },
       include: { subject: true, chapter: true, topic: true },
     }),
+    prisma.communityResource.findMany({ take: 3, orderBy: { createdAt: 'desc' }, select: { id: true, title: true, category: true, description: true, driveShareUrl: true } }),
   ]);
 
   return (
@@ -64,6 +65,28 @@ export default async function HomePage() {
               Search Resources
             </button>
           </form>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-sky-50 p-6 shadow-sm dark:border-slate-700 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950 sm:p-8">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="max-w-2xl">
+              <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">Beyond the syllabus</span>
+              <h2 className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">Study Plans, Exam Routines & More</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Find and share exam schedules, study plans, class routines, suggestions and other useful academic PDFs—all in one community library.</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link href="/community-resources" className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">Explore resources <ArrowRight className="h-4 w-4" /></Link>
+                <Link href="/community-resources/upload" className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-slate-600 dark:bg-slate-800 dark:text-indigo-200">Share a PDF</Link>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:w-64">
+              {['Study plans','Exam dates','Class routines','Suggestions'].map((label) => <div key={label} className="rounded-xl border border-white bg-white/80 px-3 py-3 text-xs font-semibold text-slate-700 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">{label}</div>)}
+            </div>
+          </div>
+          {communityResources.length > 0 && <div className="mt-5 grid gap-2 border-t border-indigo-100 pt-4 dark:border-slate-700 sm:grid-cols-3">
+            {communityResources.map((resource) => <a key={resource.id} href={resource.driveShareUrl} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-white/80 p-3 hover:bg-white dark:bg-slate-800 dark:hover:bg-slate-700"><span className="text-[10px] font-bold uppercase tracking-wide text-indigo-600 dark:text-indigo-300">{resource.category}</span><span className="mt-1 block text-sm font-semibold text-slate-900 dark:text-white">{resource.title}</span></a>)}
+          </div>}
         </div>
       </section>
 
