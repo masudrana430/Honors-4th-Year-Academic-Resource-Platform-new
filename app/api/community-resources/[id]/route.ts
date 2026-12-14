@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma/client';
-import { getGoogleDriveClient } from '@/lib/google-drive/driveClient';
 import { requireContributionPassword } from '@/lib/contribution-auth';
 import { parseExternalPdfLink } from '@/lib/notes/external-link';
 
@@ -62,12 +61,13 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
     const resource = await prisma.communityResource.findUnique({ where: { id: params.id } });
     if (!resource) return NextResponse.json({ error: 'Community resource not found.' }, { status: 404 });
 
+    // Database-only deletion: remove the resource record without contacting Google Drive.
+    // The PDF remains in Drive, regardless of whether it was uploaded to BraKet or externally linked.
     await prisma.communityResource.delete({ where: { id: params.id } });
-    if (!isExternal(resource.driveFileId)) {
-      try { await getGoogleDriveClient().files.delete({ fileId: resource.driveFileId, supportsAllDrives: true }); }
-      catch (error) { console.error('Community PDF database entry deleted but Drive cleanup failed:', error); }
-    }
-    return NextResponse.json({ message: 'Community resource deleted.' });
+    return NextResponse.json({
+      message: 'Community resource deleted from the BraKet database. The Google Drive file was not changed.',
+      deletedResourceId: params.id,
+    });
   } catch (error) {
     console.error('Community resource deletion failed:', error);
     return NextResponse.json({ error: 'Could not delete this community resource.' }, { status: 500 });
