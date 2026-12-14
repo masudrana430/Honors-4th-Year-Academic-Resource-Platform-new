@@ -3,6 +3,7 @@ import { drive_v3 } from 'googleapis';
 import { prisma } from '@/lib/prisma/client';
 import { ensureDriveFolderHierarchy, getGoogleDriveClient } from '@/lib/google-drive/driveClient';
 import { requireContributionPassword } from '@/lib/contribution-auth';
+import { isExternalPdfLink } from '@/lib/notes/external-link';
 
 export const runtime = 'nodejs';
 
@@ -189,7 +190,7 @@ export async function POST(request: NextRequest) {
         }
       });
 
-      if (note.files[0]) {
+      if (note.files[0] && !isExternalPdfLink(note.files[0].driveFileId)) {
         try {
           await drive.files.delete({ fileId: note.files[0].driveFileId, supportsAllDrives: true });
         } catch (cleanupError) {
