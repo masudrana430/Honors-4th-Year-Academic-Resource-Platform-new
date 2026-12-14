@@ -369,41 +369,25 @@ export async function DELETE(request: NextRequest) {
 
     const note = await prisma.studyNote.findUnique({
       where: { id: noteId },
-      include: { files: true },
+      select: { id: true, title: true },
     });
     if (!note) return NextResponse.json({ error: 'Note not found.' }, { status: 404 });
 
-    // Remove the note from BraKet even if the Google OAuth refresh token is invalid.
-    // Drive cleanup is best-effort: an OAuth invalid_grant must not block the user's
-    // requested database deletion.
-    let driveCleanupFailed = false;
-    for (const file of note.files) {
-      if (isExternalPdfLink(file.driveFileId)) continue;
-      try {
-        await getGoogleDriveClient().files.delete({ fileId: file.driveFileId, supportsAllDrives: true });
-      } catch (driveError) {
-        driveCleanupFailed = true;
-        console.error('Could not delete the Google Drive file for note:', file.id, driveError);
-      }
-    }
-
-    await prisma.studyNote.delete({ where: { id: noteId } });
+    // Database-only deletion: remove the note and its File metadata rows.
+    // Never call Google Drive here; the actual Drive files remain untouched.
+    await prisma.$transaction(async (tx) => {
+      await tx.file.deleteMany({ where: { studyNoteId: noteId } });
+      await tx.studyNote.delete({ where: { id: noteId } });
+    });
 
     return NextResponse.json({
-      message: driveCleanupFailed
-        ? 'The note was deleted from BraKet, but its Google Drive file could not be removed. Reconnect Google Drive to clean up the remaining file.'
-        : 'Note and its uploaded files were deleted.',
-      warning: driveCleanupFailed
-        ? 'Google Drive authentication failed or the file could not be deleted. The note is already removed from BraKet.'
-        : undefined,
+      message: 'Note deleted from the BraKet database. Its Google Drive file was not changed.',
+      deletedNoteId: noteId,
     });
   } catch (error) {
-    console.error('Public note deletion error:', error);
-    const message = error instanceof Error ? error.message : 'Could not delete this note.';
+    console.error('Database-only note deletion error:', error);
     return NextResponse.json({
-      error: message.includes('invalid_grant')
-        ? 'Google Drive authorization has expired or been revoked. The note could not be deleted from BraKet; reconnect Google Drive OAuth and try again.'
-        : message,
+      error: error instanceof Error ? error.message : 'Could not delete this note from the database.',
     }, { status: 500 });
   }
 }
