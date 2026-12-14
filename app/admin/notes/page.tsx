@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { MAX_NOTE_UPLOAD_BYTES, uploadStudyNoteFile } from '@/lib/notes/client-upload';
+import { MAX_NOTE_UPLOAD_BYTES, saveStudyNoteLink, uploadStudyNoteFile } from '@/lib/notes/client-upload';
 
 type Topic = { id: string; title: string; topicNumber: number };
 type Chapter = { id: string; title: string; chapterNumber: number; topics: Topic[] };
@@ -17,6 +17,7 @@ export default function AdminNotesPage() {
   const [author, setAuthor] = useState('');
   const [uploadPassword, setUploadPassword] = useState('');
   const [file, setFile] = useState<File | null>(null);
+  const [pdfUrl, setPdfUrl] = useState('');
   const [loadingTopics, setLoadingTopics] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -51,33 +52,56 @@ export default function AdminNotesPage() {
       setMessage('Please select a subject, chapter and topic.');
       return;
     }
-    if (!file) {
-      setMessage('Please choose a PDF or image file.');
+
+    const submittedUrl = pdfUrl.trim();
+    if (!file && !submittedUrl) {
+      setMessage('Choose a PDF/image file or paste a PDF/Google Drive link.');
       return;
     }
-    if (file.size > MAX_NOTE_UPLOAD_BYTES) {
+    if (file && submittedUrl) {
+      setMessage('Please use only one method: upload a file or submit a link.');
+      return;
+    }
+    if (file && file.size > MAX_NOTE_UPLOAD_BYTES) {
       setMessage('File size cannot exceed 25 MB.');
       return;
     }
+
     setUploading(true);
     setUploadProgress(0);
-    setMessage('Preparing secure Google Drive upload…');
     try {
-      const data = await uploadStudyNoteFile({
-        file,
-        password: uploadPassword,
-        metadata: { mode: 'create', subjectId, chapterId, topicId, title, summary, author },
-        onProgress: (percent) => {
-          setUploadProgress(percent);
-          setMessage(`Uploading directly to Google Drive: ${percent}%`);
-        },
-      });
-      setMessage(`Success: “${data.note?.title || title}” uploaded and linked to the selected topic.`);
+      let data: { note?: { title?: string } };
+
+      if (submittedUrl) {
+        setMessage('Validating and saving the PDF link…');
+        data = await saveStudyNoteLink({
+          url: submittedUrl,
+          password: uploadPassword,
+          metadata: { mode: 'create', subjectId, chapterId, topicId, title, summary, author },
+        });
+        setMessage(`Success: “${data.note?.title || title}” PDF link saved and linked to the selected topic.`);
+      } else if (file) {
+        setMessage('Preparing secure Google Drive upload…');
+        data = await uploadStudyNoteFile({
+          file,
+          password: uploadPassword,
+          metadata: { mode: 'create', subjectId, chapterId, topicId, title, summary, author },
+          onProgress: (percent) => {
+            setUploadProgress(percent);
+            setMessage(`Uploading directly to Google Drive: ${percent}%`);
+          },
+        });
+        setMessage(`Success: “${data.note?.title || title}” uploaded and linked to the selected topic.`);
+      } else {
+        throw new Error('Choose a PDF/image file or paste a PDF/Google Drive link.');
+      }
+
       setTitle('');
       setSummary('');
       setAuthor('');
       setUploadPassword('');
       setFile(null);
+      setPdfUrl('');
       setUploadProgress(0);
       const input = document.getElementById('note-file') as HTMLInputElement | null;
       if (input) input.value = '';
@@ -93,7 +117,7 @@ export default function AdminNotesPage() {
       <div className="rounded-2xl bg-slate-900 p-6 text-white">
         <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">Community contributions</p>
         <h1 className="mt-2 text-2xl font-bold">Share a Study Note</h1>
-        <p className="mt-2 text-sm text-slate-300">Anyone can upload a PDF or image and share topic-wise study materials with all students.</p>
+        <p className="mt-2 text-sm text-slate-300">Share topic-wise study materials with everyone by uploading a PDF/image or submitting an existing PDF or Google Drive link.</p>
         <button type="button" onClick={loadSubjects} disabled={loadingTopics} className="mt-4 rounded-xl bg-indigo-500 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">{loadingTopics ? 'Loading…' : subjects.length ? 'Refresh subjects' : 'Load subjects and topics'}</button>
       </div>
 
@@ -138,11 +162,47 @@ export default function AdminNotesPage() {
             <input type="password" autoComplete="current-password" required value={uploadPassword} onChange={(event) => setUploadPassword(event.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" placeholder="Enter the content upload password" />
           </div>
           <div>
-            <label htmlFor="note-file" className="mb-1 block text-sm font-semibold text-slate-700">5. Select PDF or image (maximum 25 MB)</label>
-            <input id="note-file" required type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" onChange={(event) => setFile(event.target.files?.[0] || null)} className="w-full rounded-xl border border-dashed border-slate-300 p-3 text-sm" />
+            <label htmlFor="note-file" className="mb-1 block text-sm font-semibold text-slate-700">5. Upload PDF or image (maximum 25 MB)</label>
+            <input
+              id="note-file"
+              type="file"
+              accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+              onChange={(event) => {
+                const selected = event.target.files?.[0] || null;
+                setFile(selected);
+                if (selected) setPdfUrl('');
+              }}
+              className="w-full rounded-xl border border-dashed border-slate-300 p-3 text-sm"
+            />
             {file && <p className={`mt-1 text-xs ${file.size > MAX_NOTE_UPLOAD_BYTES ? 'text-red-600' : 'text-slate-500'}`}>{file.name} · {fileSizeLabel}{file.size > MAX_NOTE_UPLOAD_BYTES ? ' · File exceeds 25 MB' : ''}</p>}
           </div>
-          <button type="submit" disabled={uploading || !topicId || topics.length === 0 || Boolean(file && file.size > MAX_NOTE_UPLOAD_BYTES)} className="w-full rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50">{uploading ? `Uploading to Google Drive… ${uploadProgress}%` : 'Upload note to this topic'}</button>
+          <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4">
+            <p className="text-xs font-bold uppercase tracking-wide text-indigo-700">Or submit an existing PDF link</p>
+            <label htmlFor="note-pdf-url" className="mb-1 mt-2 block text-sm font-semibold text-slate-700">PDF / Google Drive link</label>
+            <input
+              id="note-pdf-url"
+              type="url"
+              inputMode="url"
+              maxLength={2048}
+              value={pdfUrl}
+              onChange={(event) => {
+                const value = event.target.value;
+                setPdfUrl(value);
+                if (value.trim()) {
+                  setFile(null);
+                  const fileInput = document.getElementById('note-file') as HTMLInputElement | null;
+                  if (fileInput) fileInput.value = '';
+                }
+              }}
+              placeholder="https://drive.google.com/file/d/…/view or https://example.com/notes.pdf"
+              autoComplete="url"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900"
+            />
+            <p className="mt-2 text-xs leading-5 text-slate-600">
+              Use a secure HTTPS link to a direct PDF, or a Google Drive file link. For Google Drive, set General access to “Anyone with the link” so students can open it.
+            </p>
+          </div>
+          <button type="submit" disabled={uploading || !topicId || topics.length === 0 || Boolean(file && file.size > MAX_NOTE_UPLOAD_BYTES)} className="w-full rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50">{uploading ? (pdfUrl.trim() ? 'Saving PDF link…' : `Uploading to Google Drive… ${uploadProgress}%`) : 'Share note with this topic'}</button>
         </form>
       )}
 
