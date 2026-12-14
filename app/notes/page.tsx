@@ -282,6 +282,7 @@ export default async function NotesHubPage({
                                   summary={note.summary}
                                   author={note.author}
                                   fileName={note.files[0]?.fileName || ''}
+                                  fileUrl={note.files[0]?.driveShareUrl || ''}
                                 />
                               </article>
                             ))}
