@@ -10,18 +10,21 @@ export default function PublicNoteDeleteButton({
   summary = '',
   author = '',
   fileName = '',
+  fileUrl = '',
 }: {
   noteId: string;
   title?: string;
   summary?: string;
   author?: string | null;
   fileName?: string;
+  fileUrl?: string;
 }) {
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [noteTitle, setNoteTitle] = useState(title);
   const [noteSummary, setNoteSummary] = useState(summary);
   const [noteAuthor, setNoteAuthor] = useState(author || '');
+  const [noteUrl, setNoteUrl] = useState(fileUrl);
   const [password, setPassword] = useState('');
   const [replacementFile, setReplacementFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
@@ -62,6 +65,7 @@ export default function PublicNoteDeleteButton({
         body.set('title', noteTitle);
         body.set('summary', noteSummary);
         body.set('author', noteAuthor);
+        body.set('pdfUrl', noteUrl);
 
         const response = await fetch('/api/admin/notes', {
           method: 'PATCH',
@@ -156,6 +160,13 @@ export default function PublicNoteDeleteButton({
             <input id={`note-author-${noteId}`} maxLength={120} value={noteAuthor}
               onChange={(event) => setNoteAuthor(event.target.value)}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label htmlFor={`note-url-${noteId}`} className="mb-1 block text-[11px] font-semibold text-slate-700">PDF / Google Drive link (optional)</label>
+            <input id={`note-url-${noteId}`} type="url" maxLength={2048} value={noteUrl}
+              onChange={(event) => setNoteUrl(event.target.value)}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs" placeholder="https://drive.google.com/file/d/…/view or https://example.com/file.pdf" />
+            <p className="mt-1 text-[10px] text-slate-500">Change this link to replace the current PDF link. Leave unchanged to keep the current file.</p>
           </div>
           <div>
             <label htmlFor={`note-file-${noteId}`} className="mb-1 block text-[11px] font-semibold text-slate-700">Replace file (optional, PDF or image up to 25 MB)</label>
