@@ -4,7 +4,7 @@ import { drive_v3 } from 'googleapis';
 import { prisma } from '@/lib/prisma/client';
 import { ensureDriveFolderHierarchy, getGoogleDriveClient } from '@/lib/google-drive/driveClient';
 import { requireContributionPassword } from '@/lib/contribution-auth';
-import { isExternalPdfLink } from '@/lib/notes/external-link';
+import { EXTERNAL_PDF_LINK_PREFIX, isExternalPdfLink, parseExternalPdfLink } from '@/lib/notes/external-link';
 
 export const runtime = 'nodejs';
 
@@ -199,6 +199,7 @@ export async function PATCH(request: NextRequest) {
     const summary = String(formData.get('summary') || '').trim();
     const author = String(formData.get('author') || '').trim();
     const replacementFile = formData.get('file');
+    const replacementUrl = String(formData.get('pdfUrl') || '').trim();
 
     if (!noteId || title.length < 3 || title.length > 180) {
       return NextResponse.json({ error: 'A valid note ID and a title between 3 and 180 characters are required.' }, { status: 400 });
@@ -226,6 +227,25 @@ export async function PATCH(request: NextRequest) {
       driveFolderPath: string;
       driveFileId: string;
     } | null = null;
+
+    if (replacementFile instanceof File && replacementFile.size > 0 && replacementUrl && replacementUrl !== note.files[0]?.driveShareUrl) {
+      return NextResponse.json({ error: 'Choose either a replacement file or a replacement PDF link, not both.' }, { status: 400 });
+    }
+
+    if (!(replacementFile instanceof File && replacementFile.size > 0) && replacementUrl && replacementUrl !== note.files[0]?.driveShareUrl) {
+      let linked: ReturnType<typeof parseExternalPdfLink>;
+      try { linked = parseExternalPdfLink(replacementUrl); }
+      catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : 'Invalid PDF link.' }, { status: 400 }); }
+      newFileData = {
+        fileName: linked.fileName,
+        fileType: 'PDF',
+        mimeType: 'application/pdf',
+        fileSize: 0,
+        driveShareUrl: linked.url,
+        driveFolderPath: linked.providerLabel,
+        driveFileId: EXTERNAL_PDF_LINK_PREFIX + note.id,
+      };
+    }
 
     if (replacementFile instanceof File && replacementFile.size > 0) {
       if (replacementFile.size > MAX_FILE_SIZE) {
