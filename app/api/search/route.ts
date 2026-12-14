@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma/client';
+import { isExternalPdfLink } from '@/lib/notes/external-link';
 import { SearchResultItem } from '@/types';
 
 function normalizeSearchText(value: string): string {
@@ -196,7 +197,7 @@ export async function GET(request: NextRequest) {
           id: f.id,
           type: f.fileType === 'PDF' ? 'PDF' : 'IMAGE',
           title: f.studyNote?.title || f.fileName,
-          subtitle: `File: ${f.fileName} (${(f.fileSize / 1024).toFixed(0)} KB)`,
+          subtitle: isExternalPdfLink(f.driveFileId) ? `PDF link: ${f.fileName}` : `File: ${f.fileName} (${(f.fileSize / 1024).toFixed(0)} KB)`,
           subjectName: f.subject.name,
           chapterTitle: `Ch ${f.chapter.chapterNumber}: ${f.chapter.title}`,
           topicTitle: f.topic.title,
