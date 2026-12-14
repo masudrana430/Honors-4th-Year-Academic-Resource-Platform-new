@@ -4,10 +4,11 @@ import { drive_v3 } from 'googleapis';
 import { prisma } from '@/lib/prisma/client';
 import { ensureDriveFolderHierarchy, getGoogleDriveClient } from '@/lib/google-drive/driveClient';
 import { requireContributionPassword } from '@/lib/contribution-auth';
+import { isExternalPdfLink } from '@/lib/notes/external-link';
 
 export const runtime = 'nodejs';
 
-const MAX_FILE_SIZE = 4 * 1024 * 1024;
+const MAX_FILE_SIZE = 25 * 1024 * 1024;
 const ALLOWED_TYPES: Record<string, 'PDF' | 'JPG' | 'PNG' | 'WEBP'> = {
   'application/pdf': 'PDF',
   'image/jpeg': 'JPG',
@@ -77,7 +78,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Choose a PDF, JPG, PNG or WEBP file.' }, { status: 400 });
     }
     if (file.size <= 0 || file.size > MAX_FILE_SIZE) {
-      return NextResponse.json({ error: 'File must be between 1 byte and 4 MB.' }, { status: 400 });
+      return NextResponse.json({ error: 'File must be between 1 byte and 25 MB.' }, { status: 400 });
     }
     const fileType = ALLOWED_TYPES[file.type];
     if (!fileType) {
@@ -228,7 +229,7 @@ export async function PATCH(request: NextRequest) {
 
     if (replacementFile instanceof File && replacementFile.size > 0) {
       if (replacementFile.size > MAX_FILE_SIZE) {
-        return NextResponse.json({ error: 'File must not exceed 4 MB.' }, { status: 400 });
+        return NextResponse.json({ error: 'File must not exceed 25 MB.' }, { status: 400 });
       }
       const fileType = ALLOWED_TYPES[replacementFile.type];
       if (!fileType) {
@@ -309,7 +310,7 @@ export async function PATCH(request: NextRequest) {
       }
     });
 
-    if (newFileData && note.files[0]) {
+    if (newFileData && note.files[0] && !isExternalPdfLink(note.files[0].driveFileId)) {
       try {
         await getGoogleDriveClient().files.delete({
           fileId: note.files[0].driveFileId,
@@ -352,9 +353,10 @@ export async function DELETE(request: NextRequest) {
     });
     if (!note) return NextResponse.json({ error: 'Note not found.' }, { status: 404 });
 
-    const drive = getGoogleDriveClient();
     for (const file of note.files) {
-      await drive.files.delete({ fileId: file.driveFileId, supportsAllDrives: true });
+      if (!isExternalPdfLink(file.driveFileId)) {
+        await getGoogleDriveClient().files.delete({ fileId: file.driveFileId, supportsAllDrives: true });
+      }
     }
     await prisma.studyNote.delete({ where: { id: noteId } });
 
