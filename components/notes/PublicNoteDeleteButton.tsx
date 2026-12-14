@@ -104,7 +104,8 @@ export default function PublicNoteDeleteButton({
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Delete failed.');
-      setMessage('Note and uploaded file deleted successfully.');
+      setMessage(data.message || 'Note deleted successfully.');
+      setIsError(Boolean(data.warning));
       setConfirmDelete(false);
       setPassword('');
       router.refresh();
