@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { FileText, BookOpen, FolderOpen, Plus, Download, ExternalLink, Search } from 'lucide-react';
 import { prisma } from '@/lib/prisma/client';
 import { buildGoogleDriveUrls } from '@/lib/google-drive/driveClient';
+import { isExternalPdfLink } from '@/lib/notes/external-link';
 import NoteManagementActions from '@/components/notes/PublicNoteDeleteButton';
 
 export const dynamic = 'force-dynamic';
@@ -65,7 +66,7 @@ export default async function NotesHubPage({
           'chapter ' + chapter.chapterNumber,
           note.topic?.title || '',
           note.topic ? 'topic ' + note.topic.topicNumber : '',
-          ...note.files.map((file) => file.fileName + ' ' + file.fileType),
+          ...note.files.map((file) => file.fileName + ' ' + file.fileType + ' ' + file.driveShareUrl),
         ].join(' ').toLocaleLowerCase();
 
         const terms = normalizedQuery.split(/\\s+/).filter(Boolean);
@@ -247,20 +248,25 @@ export default async function NotesHubPage({
                                 {note.files.length > 0 ? (
                                   <div className="mt-3 space-y-2">
                                     {note.files.map((file) => {
-                                      const urls = buildGoogleDriveUrls(file.driveFileId);
+                                      const isExternal = isExternalPdfLink(file.driveFileId);
+                                      const urls = isExternal ? null : buildGoogleDriveUrls(file.driveFileId);
                                       return (
                                         <div key={file.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 p-2.5">
                                           <div className="min-w-0">
                                             <p className="break-all text-[11px] font-semibold text-slate-700">{file.fileName}</p>
-                                            <p className="mt-0.5 text-[10px] text-slate-500">{file.fileType} · {(file.fileSize / 1024).toFixed(0)} KB</p>
+                                            <p className="mt-0.5 text-[10px] text-slate-500">
+                                              {isExternal ? 'PDF · External link' : `${file.fileType} · ${(file.fileSize / 1024).toFixed(0)} KB`}
+                                            </p>
                                           </div>
                                           <div className="flex shrink-0 gap-2">
                                             <a href={file.driveShareUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-indigo-600">
                                               <ExternalLink className="h-3 w-3" /> Open
                                             </a>
-                                            <a href={urls.downloadUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">
-                                              <Download className="h-3 w-3" /> Download
-                                            </a>
+                                            {!isExternal && urls && (
+                                              <a href={urls.downloadUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">
+                                                <Download className="h-3 w-3" /> Download
+                                              </a>
+                                            )}
                                           </div>
                                         </div>
                                       );
