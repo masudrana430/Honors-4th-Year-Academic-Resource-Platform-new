@@ -42,7 +42,7 @@ export default async function ChapterDetailsPage({
       </div>
 
       <section className="space-y-4">
-        <h2 className="text-lg font-bold text-slate-900">Topic-Wise Study Notes & Google Drive Files</h2>
+        <h2 className="text-lg font-bold text-slate-900">Topic-Wise Study Notes & PDF Resources</h2>
         {chapter.topics.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
             <p className="text-sm font-semibold text-slate-700">No topics or study notes uploaded for this chapter yet.</p>
@@ -60,7 +60,7 @@ export default async function ChapterDetailsPage({
                 <a href="/notes/upload" className="mt-2 inline-flex rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700">Upload a note to this topic</a>
               </div>
               {topic.files.length === 0 ? (
-                <p className="text-xs italic text-slate-500">No Google Drive PDF or Image notes linked to this topic yet.</p>
+                <p className="text-xs italic text-slate-500">No PDF links or image notes have been linked to this topic yet.</p>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {topic.files.map((file) => {
