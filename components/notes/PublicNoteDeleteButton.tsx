@@ -163,11 +163,11 @@ export default function PublicNoteDeleteButton({
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs" />
           </div>
           <div>
-            <label htmlFor={`note-url-${noteId}`} className="mb-1 block text-[11px] font-semibold text-slate-700">PDF / Google Drive link (optional)</label>
+            <label htmlFor={`note-url-${noteId}`} className="mb-1 block text-[11px] font-semibold text-slate-700">PDF / Google Drive / AI chat link (optional)</label>
             <input id={`note-url-${noteId}`} type="url" maxLength={2048} value={noteUrl}
               onChange={(event) => setNoteUrl(event.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs" placeholder="https://drive.google.com/file/d/…/view or https://example.com/file.pdf" />
-            <p className="mt-1 text-[10px] text-slate-500">Change this link to replace the current PDF link. Leave unchanged to keep the current file.</p>
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs" placeholder="PDF/Drive link or https://chatgpt.com/share/… / Gemini share link" />
+            <p className="mt-1 text-[10px] text-slate-500">Change this link to replace the current PDF or AI chat link. Leave unchanged to keep the current resource.</p>
           </div>
           <div>
             <label htmlFor={`note-file-${noteId}`} className="mb-1 block text-[11px] font-semibold text-slate-700">Replace file (optional, PDF or image up to 25 MB)</label>
