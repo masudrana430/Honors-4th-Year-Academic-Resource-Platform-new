@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma/client';
 import { requireContributionPassword } from '@/lib/contribution-auth';
-import { EXTERNAL_PDF_LINK_PREFIX, parseExternalPdfLink } from '@/lib/notes/external-link';
+import { EXTERNAL_PDF_LINK_PREFIX, parseExternalNoteLink } from '@/lib/notes/external-link';
 
 export const runtime = 'nodejs';
 
@@ -26,12 +26,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Title, description or author exceeds the allowed length.' }, { status: 400 });
     }
 
-    let linkedPdf: ReturnType<typeof parseExternalPdfLink>;
+    let linkedPdf: ReturnType<typeof parseExternalNoteLink>;
     try {
-      linkedPdf = parseExternalPdfLink(rawUrl);
+      linkedPdf = parseExternalNoteLink(rawUrl);
     } catch (error) {
       return NextResponse.json({
-        error: error instanceof Error ? error.message : 'Enter a valid PDF link.',
+        error: error instanceof Error ? error.message : 'Enter a valid resource link.',
       }, { status: 400 });
     }
 
@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json({
-      message: 'PDF link saved and linked to the selected topic.',
+      message: 'Resource link saved and linked to the selected topic.',
       note: { id: saved.note.id, title: saved.note.title },
       file: { id: saved.file.id, fileName: saved.file.fileName, driveShareUrl: saved.file.driveShareUrl },
     }, { status: 201 });
