@@ -4,7 +4,7 @@ import { drive_v3 } from 'googleapis';
 import { prisma } from '@/lib/prisma/client';
 import { ensureDriveFolderHierarchy, getGoogleDriveClient } from '@/lib/google-drive/driveClient';
 import { requireContributionPassword } from '@/lib/contribution-auth';
-import { EXTERNAL_PDF_LINK_PREFIX, isExternalPdfLink, parseExternalPdfLink } from '@/lib/notes/external-link';
+import { EXTERNAL_PDF_LINK_PREFIX, isExternalPdfLink, parseExternalNoteLink } from '@/lib/notes/external-link';
 
 export const runtime = 'nodejs';
 
@@ -233,8 +233,8 @@ export async function PATCH(request: NextRequest) {
     }
 
     if (!(replacementFile instanceof File && replacementFile.size > 0) && replacementUrl && replacementUrl !== note.files[0]?.driveShareUrl) {
-      let linked: ReturnType<typeof parseExternalPdfLink>;
-      try { linked = parseExternalPdfLink(replacementUrl); }
+      let linked: ReturnType<typeof parseExternalNoteLink>;
+      try { linked = parseExternalNoteLink(replacementUrl); }
       catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : 'Invalid PDF link.' }, { status: 400 }); }
       newFileData = {
         fileName: linked.fileName,
