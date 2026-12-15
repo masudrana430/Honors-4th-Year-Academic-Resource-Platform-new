@@ -255,7 +255,7 @@ export default async function NotesHubPage({
                                           <div className="min-w-0">
                                             <p className="break-all text-[11px] font-semibold text-slate-700">{file.fileName}</p>
                                             <p className="mt-0.5 text-[10px] text-slate-500">
-                                              {isExternal ? 'PDF · External link' : `${file.fileType} · ${(file.fileSize / 1024).toFixed(0)} KB`}
+                                              {isExternal ? (file.driveFolderPath.startsWith('AI chat link') ? file.driveFolderPath : 'PDF · External link') : `${file.fileType} · ${(file.fileSize / 1024).toFixed(0)} KB`}
                                             </p>
                                           </div>
                                           <div className="flex shrink-0 gap-2">
