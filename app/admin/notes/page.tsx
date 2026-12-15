@@ -55,7 +55,7 @@ export default function AdminNotesPage() {
 
     const submittedUrl = pdfUrl.trim();
     if (!file && !submittedUrl) {
-      setMessage('Choose a PDF/image file or paste a PDF/Google Drive link.');
+      setMessage('Choose a PDF/image file or paste a PDF, Google Drive or AI chat-sharing link.');
       return;
     }
     if (file && submittedUrl) {
@@ -79,7 +79,7 @@ export default function AdminNotesPage() {
           password: uploadPassword,
           metadata: { mode: 'create', subjectId, chapterId, topicId, title, summary, author },
         });
-        setMessage(`Success: “${data.note?.title || title}” PDF link saved and linked to the selected topic.`);
+        setMessage(`Success: “${data.note?.title || title}” link saved and linked to the selected topic.`);
       } else if (file) {
         setMessage('Preparing secure Google Drive upload…');
         data = await uploadStudyNoteFile({
@@ -93,7 +93,7 @@ export default function AdminNotesPage() {
         });
         setMessage(`Success: “${data.note?.title || title}” uploaded and linked to the selected topic.`);
       } else {
-        throw new Error('Choose a PDF/image file or paste a PDF/Google Drive link.');
+        throw new Error('Choose a PDF/image file or paste a PDF, Google Drive or AI chat-sharing link.');
       }
 
       setTitle('');
@@ -177,8 +177,8 @@ export default function AdminNotesPage() {
             {file && <p className={`mt-1 text-xs ${file.size > MAX_NOTE_UPLOAD_BYTES ? 'text-red-600' : 'text-slate-500'}`}>{file.name} · {fileSizeLabel}{file.size > MAX_NOTE_UPLOAD_BYTES ? ' · File exceeds 25 MB' : ''}</p>}
           </div>
           <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4">
-            <p className="text-xs font-bold uppercase tracking-wide text-indigo-700">Or submit an existing PDF link</p>
-            <label htmlFor="note-pdf-url" className="mb-1 mt-2 block text-sm font-semibold text-slate-700">PDF / Google Drive link</label>
+            <p className="text-xs font-bold uppercase tracking-wide text-indigo-700">Or submit an existing PDF or AI chat link</p>
+            <label htmlFor="note-pdf-url" className="mb-1 mt-2 block text-sm font-semibold text-slate-700">PDF / Google Drive / AI chat link</label>
             <input
               id="note-pdf-url"
               type="url"
@@ -194,12 +194,12 @@ export default function AdminNotesPage() {
                   if (fileInput) fileInput.value = '';
                 }
               }}
-              placeholder="https://drive.google.com/file/d/…/view or https://example.com/notes.pdf"
+              placeholder="PDF/Drive link or https://chatgpt.com/share/… / Gemini share link"
               autoComplete="url"
               className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900"
             />
             <p className="mt-2 text-xs leading-5 text-slate-600">
-              Use a secure HTTPS link to a direct PDF, or a Google Drive file link. For Google Drive, set General access to “Anyone with the link” so students can open it.
+              Paste a public HTTPS sharing link from ChatGPT, Gemini, Claude, Perplexity, Copilot or Poe, or use a direct PDF / Google Drive link. Make sure the AI conversation is shared publicly so students can open it.
             </p>
           </div>
           <button type="submit" disabled={uploading || !topicId || topics.length === 0 || Boolean(file && file.size > MAX_NOTE_UPLOAD_BYTES)} className="w-full rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50">{uploading ? (pdfUrl.trim() ? 'Saving PDF link…' : `Uploading to Google Drive… ${uploadProgress}%`) : 'Share note with this topic'}</button>
