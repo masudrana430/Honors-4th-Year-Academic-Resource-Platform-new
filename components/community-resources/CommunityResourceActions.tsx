@@ -6,9 +6,9 @@ import { useRouter } from 'next/navigation';
 const categories = ['Study Plan', 'Exam Schedule', 'Class Routine', 'Exam Suggestion', 'Academic Notice', 'Other'];
 
 export default function CommunityResourceActions({
-  id, title, category, description, author, url,
+  id, title, category, description, author, url, suggestionUrl,
 }: {
-  id: string; title: string; category: string; description: string; author: string | null; url: string;
+  id: string; title: string; category: string; description: string; author: string | null; url: string; suggestionUrl: string;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -18,6 +18,7 @@ export default function CommunityResourceActions({
   const [draftDescription, setDraftDescription] = useState(description);
   const [draftAuthor, setDraftAuthor] = useState(author || '');
   const [draftUrl, setDraftUrl] = useState(url);
+  const [draftSuggestionUrl, setDraftSuggestionUrl] = useState(suggestionUrl);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -30,7 +31,7 @@ export default function CommunityResourceActions({
       const response = await fetch('/api/community-resources/' + id, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', 'x-content-upload-password': password },
-        body: JSON.stringify({ title: draftTitle, category: draftCategory, description: draftDescription, author: draftAuthor, url: draftUrl }),
+        body: JSON.stringify({ title: draftTitle, category: draftCategory, description: draftDescription, author: draftAuthor, url: draftUrl, suggestionUrl: draftSuggestionUrl }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not update this resource.');
@@ -81,6 +82,9 @@ export default function CommunityResourceActions({
       </label>
       <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">PDF / Google Drive link
         <input required type="url" maxLength={2048} value={draftUrl} onChange={e=>setDraftUrl(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900" />
+      </label>
+      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">Suggestion / social media link (optional)
+        <input type="url" maxLength={2048} value={draftSuggestionUrl} onChange={e=>setDraftSuggestionUrl(e.target.value)} placeholder="Facebook, Instagram, YouTube, etc." className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900" />
       </label>
       <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">Content password
         <input required type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900" placeholder="Enter shared content password" />
