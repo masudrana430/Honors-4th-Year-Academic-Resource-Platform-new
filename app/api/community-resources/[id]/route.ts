@@ -6,7 +6,7 @@ import { parseExternalPdfLink } from '@/lib/notes/external-link';
 
 export const runtime = 'nodejs';
 const categories = ['Study Plan', 'Exam Schedule', 'Class Routine', 'Exam Suggestion', 'Academic Notice', 'Other'];
-const isExternal = (id: string) => id.startsWith('external-community-pdf:');
+const isExternal = (id: string | null) => !id || id.startsWith('external-community-pdf:');
 
 export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
   const authError = requireContributionPassword(request);
