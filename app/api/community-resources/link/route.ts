@@ -15,6 +15,8 @@ export async function POST(request: NextRequest) {
     const category = typeof body.category === 'string' ? body.category.trim() : '';
     const description = typeof body.description === 'string' ? body.description.trim() : '';
     const author = typeof body.author === 'string' ? body.author.trim() : '';
+    const suggestionUrl = typeof body.suggestionUrl === 'string' ? body.suggestionUrl.trim() : '';
+    if (suggestionUrl) { try { const parsedSuggestion = new URL(suggestionUrl); if (!['http:', 'https:'].includes(parsedSuggestion.protocol)) throw new Error(); } catch { return NextResponse.json({ error: 'Enter a valid http or https suggestion link.' }, { status: 400 }); } }
     if (title.length < 3 || title.length > 180 || !categories.includes(category) || description.length > 2000 || author.length > 120) {
       return NextResponse.json({ error: 'Check the title, category, details and author fields.' }, { status: 400 });
     }
@@ -22,7 +24,7 @@ export async function POST(request: NextRequest) {
     try { parsed = parseExternalPdfLink(typeof body.url === 'string' ? body.url : ''); }
     catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : 'Invalid PDF link.' }, { status: 400 }); }
     const resource = await prisma.communityResource.create({ data: {
-      title, category, description, author: author || null,
+      title, category, description, author: author || null, suggestionUrl: suggestionUrl || null,
       fileName: parsed.fileName, fileType: 'PDF', mimeType: 'application/pdf',
       driveFileId: `external-community-pdf:${Date.now()}:${Math.random().toString(36).slice(2)}`,
       driveShareUrl: parsed.url, driveFolderPath: parsed.providerLabel, fileSize: 0,
