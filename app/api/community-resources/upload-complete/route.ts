@@ -17,6 +17,8 @@ export async function POST(request: NextRequest) {
     const category = typeof body.category === 'string' ? body.category.trim() : '';
     const description = typeof body.description === 'string' ? body.description.trim() : '';
     const author = typeof body.author === 'string' ? body.author.trim() : '';
+    const suggestionUrl = typeof body.suggestionUrl === 'string' ? body.suggestionUrl.trim() : '';
+    if (suggestionUrl) { try { const parsedSuggestion = new URL(suggestionUrl); if (!['http:', 'https:'].includes(parsedSuggestion.protocol)) throw new Error(); } catch { return NextResponse.json({ error: 'Enter a valid http or https suggestion link.' }, { status: 400 }); } }
     const fileId = typeof body.fileId === 'string' ? body.fileId.trim() : '';
     if (title.length < 3 || title.length > 180 || !categories.includes(category) || description.length > 2000 || author.length > 120 || !/^[a-zA-Z0-9_-]{10,200}$/.test(fileId)) {
       return NextResponse.json({ error: 'Check the title, category, details and uploaded PDF.' }, { status: 400 });
@@ -32,7 +34,7 @@ export async function POST(request: NextRequest) {
     uploadedFileId = fileId;
     await drive.permissions.create({ fileId, requestBody: { type: 'anyone', role: 'reader' }, fields: 'id', supportsAllDrives: true });
     const resource = await prisma.communityResource.create({ data: {
-      title, category, description, author: author || null,
+      title, category, description, author: author || null, suggestionUrl: suggestionUrl || null,
       fileName: file.name || 'Community resource.pdf', fileType: 'PDF', mimeType: 'application/pdf',
       driveFileId: fileId, driveShareUrl: file.webViewLink || `https://drive.google.com/file/d/${fileId}/view`,
       driveFolderPath: 'Google Drive/BraKet/Community_Resources', fileSize: size,
