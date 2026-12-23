@@ -47,7 +47,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
       },
     });
 
-    if (linkData && !isExternal(existing.driveFileId)) {
+    if (linkData && existing.driveFileId && !isExternal(existing.driveFileId)) {
       try { await getGoogleDriveClient().files.delete({ fileId: existing.driveFileId, supportsAllDrives: true }); }
       catch (error) { console.error('Could not remove replaced community PDF from Drive:', error); }
     }
