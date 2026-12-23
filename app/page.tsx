@@ -27,7 +27,7 @@ export default async function HomePage() {
       orderBy: { createdAt: 'desc' },
       include: { subject: true, chapter: true, topic: true },
     }),
-    prisma.communityResource.findMany({ take: 3, orderBy: { createdAt: 'desc' }, select: { id: true, title: true, category: true, description: true, driveShareUrl: true } }),
+    prisma.communityResource.findMany({ take: 3, orderBy: { createdAt: 'desc' }, select: { id: true, title: true, category: true, description: true, driveShareUrl: true, suggestionUrl: true } }),
   ]);
 
   return (
