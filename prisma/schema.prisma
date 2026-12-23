@@ -153,6 +153,7 @@ model CommunityResource {
   category       String
   description    String   @default("")
   author         String?
+  suggestionUrl  String?
   fileName       String
   fileType       FileFormat @default(PDF)
   mimeType       String   @default("application/pdf")
