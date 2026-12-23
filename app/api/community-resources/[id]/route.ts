@@ -38,6 +38,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
         title, category, description, author: author || null, suggestionUrl: suggestionUrl || null,
         ...(linkData ? {
           fileName: linkData.fileName,
+          mimeType: 'application/pdf',
           driveFileId: `external-community-pdf:${Date.now()}:${Math.random().toString(36).slice(2)}`,
           driveShareUrl: linkData.url,
           driveFolderPath: linkData.providerLabel,
