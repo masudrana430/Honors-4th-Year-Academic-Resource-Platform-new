@@ -80,8 +80,8 @@ export default function CommunityResourceActions({
       <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">Contributor
         <input maxLength={120} value={draftAuthor} onChange={e=>setDraftAuthor(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900" />
       </label>
-      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">PDF / Google Drive link
-        <input required type="url" maxLength={2048} value={draftUrl} onChange={e=>setDraftUrl(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900" />
+      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">PDF / Google Drive link (optional)
+        <input type="url" maxLength={2048} value={draftUrl} onChange={e=>setDraftUrl(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900" />
       </label>
       <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">Suggestion / social media link (optional)
         <input type="url" maxLength={2048} value={draftSuggestionUrl} onChange={e=>setDraftSuggestionUrl(e.target.value)} placeholder="Facebook, Instagram, YouTube, etc." className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900" />
