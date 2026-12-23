@@ -15,6 +15,7 @@ export default function CommunityResourceUploadPage() {
   const [password, setPassword] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [url, setUrl] = useState('');
+  const [suggestionUrl, setSuggestionUrl] = useState('');
   const [progress, setProgress] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -26,13 +27,13 @@ export default function CommunityResourceUploadPage() {
     if (file && (file.type !== 'application/pdf' || file.size > MAX_NOTE_UPLOAD_BYTES)) return setMessage('Choose a valid PDF no larger than 25 MB.');
     setBusy(true); setProgress(0); setMessage('');
     try {
-      const metadata = { title, category, description, author };
+      const metadata = { title, category, description, author, suggestionUrl: suggestionUrl.trim() };
       if (url.trim()) {
         await saveCommunityResourceLink({ url: url.trim(), password, metadata });
       } else if (file) {
         await uploadCommunityResourceFile({ file, password, metadata, onProgress: setProgress });
       }
-      setTitle(''); setDescription(''); setAuthor(''); setPassword(''); setFile(null); setUrl('');
+      setTitle(''); setDescription(''); setAuthor(''); setPassword(''); setFile(null); setUrl(''); setSuggestionUrl('');
       const input = document.getElementById('community-pdf-file') as HTMLInputElement | null;
       if (input) input.value = '';
       setMessage('Your resource has been published and is now visible in the community library.');
@@ -51,6 +52,7 @@ export default function CommunityResourceUploadPage() {
       <div><label className="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Contributor name (optional)</label><input maxLength={120} value={author} onChange={e=>setAuthor(e.target.value)} placeholder="Your name" className="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm text-slate-900" /></div>
       <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"><p className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-white"><FileUp className="h-4 w-4 text-indigo-600" /> Upload PDF file</p><input id="community-pdf-file" type="file" accept=".pdf,application/pdf" onChange={e=>{const f=e.target.files?.[0]||null;setFile(f);if(f)setUrl('');}} className="mt-3 w-full rounded-xl border border-dashed border-slate-300 p-3 text-sm text-slate-700 dark:text-slate-200" />{file && <p className="mt-2 text-xs text-slate-500">{file.name} · {(file.size/1024/1024).toFixed(2)} MB</p>}<p className="mt-2 text-xs text-slate-500">PDF only · Maximum 25 MB · Stored in BraKet Google Drive.</p></div>
       <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 dark:border-indigo-900 dark:bg-indigo-950/30"><p className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-white"><Link2 className="h-4 w-4 text-indigo-600" /> Or submit a PDF / Google Drive link</p><input type="url" inputMode="url" maxLength={2048} value={url} onChange={e=>{setUrl(e.target.value);if(e.target.value.trim()){setFile(null);const input=document.getElementById('community-pdf-file') as HTMLInputElement|null;if(input)input.value='';}}} placeholder="https://drive.google.com/file/d/…/view or https://example.com/file.pdf" className="mt-3 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900" /><p className="mt-2 text-xs leading-5 text-slate-500">Google Drive links must be shared with “Anyone with the link”. Direct PDF links must end in .pdf.</p></div>
+      <div className="rounded-xl border border-violet-100 bg-violet-50/50 p-4 dark:border-violet-900 dark:bg-violet-950/20"><p className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-white"><Link2 className="h-4 w-4 text-violet-600" /> Suggestion / social media link (optional)</p><input type="url" inputMode="url" maxLength={2048} value={suggestionUrl} onChange={e=>setSuggestionUrl(e.target.value)} placeholder="https://facebook.com/... or Instagram / YouTube / other link" className="mt-3 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900" /><p className="mt-2 text-xs leading-5 text-slate-500">Add a Facebook post, Instagram post, YouTube video, Telegram channel or another useful reference. This link is shown separately from the PDF.</p></div>
       <div><label className="mb-1 block text-sm font-semibold text-slate-700 dark:text-slate-200">Contribution password *</label><input required type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter the upload password" className="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm text-slate-900" /></div>
       <button type="submit" disabled={busy || !title.trim() || (!file && !url.trim()) || Boolean(file && (file.size>MAX_NOTE_UPLOAD_BYTES || file.type!=='application/pdf'))} className="w-full rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50">{busy ? (url.trim() ? 'Saving PDF link…' : `Uploading PDF… ${progress}%`) : 'Publish community resource'}</button>
       {message && <p role="status" className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">{message}</p>}
