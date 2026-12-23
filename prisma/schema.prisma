@@ -154,11 +154,11 @@ model CommunityResource {
   description    String   @default("")
   author         String?
   suggestionUrl  String?
-  fileName       String
+  fileName       String?
   fileType       FileFormat @default(PDF)
-  mimeType       String   @default("application/pdf")
-  driveFileId    String   @unique
-  driveShareUrl  String
+  mimeType       String?
+  driveFileId    String?  @unique
+  driveShareUrl  String?
   driveFolderPath String  @default("Google Drive/BraKet/Community Resources")
   fileSize       Int      @default(0)
   createdAt      DateTime @default(now())
