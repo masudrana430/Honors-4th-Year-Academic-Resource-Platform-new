@@ -85,7 +85,7 @@ export default async function HomePage() {
             </div>
           </div>
           {communityResources.length > 0 && <div className="mt-5 grid gap-2 border-t border-indigo-100 pt-4 dark:border-slate-700 sm:grid-cols-3">
-            {communityResources.map((resource) => <a key={resource.id} href={resource.driveShareUrl} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-white/80 p-3 hover:bg-white dark:bg-slate-800 dark:hover:bg-slate-700"><span className="text-[10px] font-bold uppercase tracking-wide text-indigo-600 dark:text-indigo-300">{resource.category}</span><span className="mt-1 block text-sm font-semibold text-slate-900 dark:text-white">{resource.title}</span></a>)}
+            {communityResources.map((resource) => <a key={resource.id} href={resource.driveShareUrl || resource.suggestionUrl || '/community-resources'} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-white/80 p-3 hover:bg-white dark:bg-slate-800 dark:hover:bg-slate-700"><span className="text-[10px] font-bold uppercase tracking-wide text-indigo-600 dark:text-indigo-300">{resource.category}</span><span className="mt-1 block text-sm font-semibold text-slate-900 dark:text-white">{resource.title}</span></a>)}
           </div>}
         </div>
       </section>
