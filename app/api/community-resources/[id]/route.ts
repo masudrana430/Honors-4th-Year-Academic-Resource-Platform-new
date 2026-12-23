@@ -17,6 +17,8 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
     const category = typeof body.category === 'string' ? body.category.trim() : '';
     const description = typeof body.description === 'string' ? body.description.trim() : '';
     const author = typeof body.author === 'string' ? body.author.trim() : '';
+    const suggestionUrl = typeof body.suggestionUrl === 'string' ? body.suggestionUrl.trim() : '';
+    if (suggestionUrl) { try { const parsedSuggestion = new URL(suggestionUrl); if (!['http:', 'https:'].includes(parsedSuggestion.protocol)) throw new Error(); } catch { return NextResponse.json({ error: 'Enter a valid http or https suggestion link.' }, { status: 400 }); } }
     const rawUrl = typeof body.url === 'string' ? body.url.trim() : '';
     if (title.length < 3 || title.length > 180 || !categories.includes(category) || description.length > 2000 || author.length > 120) {
       return NextResponse.json({ error: 'Check the title, category, description and author fields.' }, { status: 400 });
@@ -33,7 +35,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
     const updated = await prisma.communityResource.update({
       where: { id: params.id },
       data: {
-        title, category, description, author: author || null,
+        title, category, description, author: author || null, suggestionUrl: suggestionUrl || null,
         ...(linkData ? {
           fileName: linkData.fileName,
           driveFileId: `external-community-pdf:${Date.now()}:${Math.random().toString(36).slice(2)}`,
